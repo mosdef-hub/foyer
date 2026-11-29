@@ -279,7 +279,31 @@ class TestSMARTS(BaseTest):
             "[C](=C)(H)(H)": 1,
             "[C](-C)=C": 1,
             "[C](-C)(H)(H)H": 1,
+            "[C]=CC": 1,
+            "[C]=C(C)": 1,
+            "[C](C=C)": 1,
         }
 
         for smart, result in checks.items():
             rule_match_count(mol2_graph, typemap, smart, result)
+
+    @pytest.mark.parametrize(
+        "smarts_str,expected_orders",
+        [
+            ("[C]=CC", {(0, 1): 2.0, (1, 2): 0.0}),
+            ("[C]=C(C)", {(0, 1): 2.0, (1, 2): 0.0}),
+            ("[C](C=C)", {(0, 1): 0.0, (1, 2): 2.0}),
+            ("[C](C#N)H", {(0, 1): 0.0, (1, 2): 3.0, (0, 3): 0.0}),
+            ("[C](=C-C)O", {(0, 1): 2.0, (1, 2): 1.0, (0, 3): 0.0}),
+            ("[C](C(C=O))", {(0, 1): 0.0, (1, 2): 0.0, (2, 3): 2.0}),
+        ],
+    )
+    def test_bond_order_edge_attributes(
+        self, smarts_parser, smarts_str, expected_orders
+    ):
+        graph = SMARTSGraph(smarts_string=smarts_str, parser=smarts_parser)
+        actual = {
+            (min(u, v), max(u, v)): data["bond_order"]
+            for u, v, data in graph.edges(data=True)
+        }
+        assert actual == expected_orders
