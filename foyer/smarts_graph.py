@@ -92,19 +92,11 @@ class SMARTSGraph(nx.Graph):
                 atom_idx = atom_indices[id(ast_child)]
                 if trunk is not None:
                     trunk_idx = atom_indices[id(trunk)]
-                    bond_data = list(ast_child.find_data("bond_symbol"))
-                    if bond_data:
-                        bond_order = self._borderDict[
-                            bond_data[0].children[0].data.value
-                        ]
                     self.add_edge(atom_idx, trunk_idx, bond_order=bond_order)
+                bond_order = 0.0
                 trunk = ast_child
             elif ast_child.data == "branch":
-                bond_data = list(ast_child.find_data("bond_symbol"))
-                if bond_data:
-                    bond_order = self._borderDict[bond_data[0].children[0].data.value]
-                self._add_edges(ast_child, trunk, bond_order=bond_order)
-                bond_order = 0.0
+                self._add_edges(ast_child, trunk)
             elif ast_child.data == "bond_symbol":
                 bond_order = self._borderDict[ast_child.children[0].data.value]
 
