@@ -705,9 +705,11 @@ class Forcefield(app.ForceField):
             Name of file where force field references will be written (in Bibtex
             format)
         use_residue_map : boolean, optional, default=False
-            Store atomtyped topologies of residues to a dictionary that maps
-            them to residue names.  Each topology, including atomtypes, will be
-            copied to other residues with the same name. This avoids repeatedly
+            Cache atom types by residue name and reuse them by atom position
+            for other residues with the same name.
+            Residues sharing a name must have the same molecular structure and
+            the same atom order. Use ``use_residue_map=False`` if their
+            structures or atom orders differ. Residue mapping avoids repeatedly
             calling the subgraph isomorphism on identical residues and should
             result in better performance for systems with many identical
             residues, i.e. a box of water. Note that for this to be applied to
@@ -791,9 +793,11 @@ class Forcefield(app.ForceField):
         structure : parmed.structure.Structure
             Molecular structure to find atom types of
         use_residue_map : boolean, optional, default=True
-            Store atomtyped topologies of residues to a dictionary that maps
-            them to residue names.  Each topology, including atomtypes, will be
-            copied to other residues with the same name. This avoids repeatedly
+            Cache atom types by residue name and reuse them by atom position
+            for other residues with the same name.
+            Residues sharing a name must have the same molecular structure and
+            the same atom order. Use ``use_residue_map=False`` if their
+            structures or atom orders differ. Residue mapping avoids repeatedly
             calling the subgraph isomorphism on identical residues and should
             result in better performance for systems with many identical
             residues, i.e. a box of water. Note that for this to be applied to
